@@ -350,6 +350,7 @@ export function App() {
         onClose={() => setIsCopilotOpen(false)}
         payload={currentPayload}
         optimizationResult={optimizationResult}
+        onOpenJsonModal={() => setIsJsonModalOpen(true)}
       />
 
     </div>
