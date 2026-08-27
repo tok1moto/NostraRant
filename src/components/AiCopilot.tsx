@@ -18,22 +18,23 @@ import {
   Cpu,
 } from 'lucide-react';
 import { geminiService, ChatMessage } from '../services/geminiService';
-import { FullSupplyChainOptimizationResult, InputPayload } from '../types/supplyChain';
+import { FullSupplyChainOptimizationResult, InputPayload, DataAnomaly } from '../types/supplyChain';
 
 interface AiCopilotProps {
   isOpen: boolean;
   onClose: () => void;
   payload: InputPayload;
   optimizationResult: FullSupplyChainOptimizationResult;
+  anomalies?: DataAnomaly[];
   onOpenJsonModal?: () => void;
 }
 
 const STRATEGY_PILLS = [
   { label: 'Analyze Shortfalls', query: 'Which items have the highest stockout shortfall today and why?', icon: AlertTriangle },
+  { label: 'Audit Inconsistencies', query: 'Audit our ground-truth data and summarize any detected pricing anomalies or operational risks.', icon: Sparkles },
   { label: 'Weather Surge', query: 'How does today’s weather and temperature impact our diner demand?', icon: TrendingUp },
   { label: 'Optimize PO Spend', query: 'How can we optimize our purchase order quantities to maximize ROI?', icon: BarChart3 },
   { label: 'Reduce Spoilage', query: 'What is our highest risk spoilage ingredient and how do we prevent waste?', icon: Leaf },
-  { label: 'Staffing Advice', query: 'How should prep stations adjust for current staffing levels?', icon: ChefHat },
   { label: 'Executive Brief', query: 'Summarize the overall executive brief for this shift in bullet points.', icon: FileText },
 ];
 
@@ -42,6 +43,7 @@ export const AiCopilot: React.FC<AiCopilotProps> = ({
   onClose,
   payload,
   optimizationResult,
+  anomalies = [],
   onOpenJsonModal,
 }) => {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -58,7 +60,7 @@ export const AiCopilot: React.FC<AiCopilotProps> = ({
     if (isOpen && !executiveBrief) {
       loadExecutiveBrief();
     }
-  }, [isOpen, payload, optimizationResult]);
+  }, [isOpen, payload, optimizationResult, anomalies]);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -67,7 +69,7 @@ export const AiCopilot: React.FC<AiCopilotProps> = ({
   const loadExecutiveBrief = async () => {
     setIsLoadingBrief(true);
     try {
-      const brief = await geminiService.generateExecutiveBrief(payload, optimizationResult.items);
+      const brief = await geminiService.generateExecutiveBrief(payload, optimizationResult.items, anomalies);
       setExecutiveBrief(brief);
     } catch (e) {
       console.error(e);
@@ -106,7 +108,7 @@ export const AiCopilot: React.FC<AiCopilotProps> = ({
 
     try {
       const [replyText] = await Promise.all([
-        geminiService.askCopilot(query, payload, optimizationResult.items),
+        geminiService.askCopilot(query, payload, optimizationResult.items, anomalies),
         new Promise((res) => setTimeout(res, 750)),
       ]);
 
