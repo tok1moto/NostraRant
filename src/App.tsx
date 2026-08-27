@@ -16,7 +16,6 @@ import confetti from 'canvas-confetti';
 import {
   DayOfWeek,
   InputPayload,
-  InventoryItem,
   ItemAnalysisResult,
   WeatherForecast,
   StaffingContext,
@@ -26,8 +25,6 @@ import {
 } from './types/supplyChain';
 import {
   THE_GRILL_HOUSE_PAYLOAD,
-  SAKURA_SUSHI_PAYLOAD,
-  BELLA_NAPOLI_PAYLOAD,
   PRESET_RESTAURANTS,
 } from './core/mockData';
 import { runFullSupplyChainOptimization } from './core/forecastingEngine';
@@ -44,6 +41,24 @@ import { ApiKeyModal } from './components/ApiKeyModal';
 import { AiCopilot } from './components/AiCopilot';
 
 export function App() {
+  // Theme state ('dark' | 'light')
+  const [theme, setTheme] = useState<'dark' | 'light'>(() => {
+    const saved = localStorage.getItem('nostrarant_theme');
+    if (saved === 'light' || saved === 'dark') return saved;
+    return 'dark';
+  });
+
+  // Sync theme with documentElement
+  React.useEffect(() => {
+    document.documentElement.classList.remove('dark', 'light');
+    document.documentElement.classList.add(theme);
+    localStorage.setItem('nostrarant_theme', theme);
+  }, [theme]);
+
+  const handleToggleTheme = useCallback(() => {
+    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
+  }, []);
+
   // Active payload state
   const [currentPayload, setCurrentPayload] = useState<InputPayload>(THE_GRILL_HOUSE_PAYLOAD);
   const [isRecalculating, setIsRecalculating] = useState<boolean>(false);
@@ -178,13 +193,13 @@ export function App() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#080C14] text-slate-100 relative">
+    <div className="min-h-screen flex flex-col bg-[#0B0F17] text-slate-100 relative selection:bg-emerald-500/20 selection:text-emerald-300">
       
       {/* Toast Notification */}
       {notification && (
-        <div className="fixed bottom-6 right-6 z-50 flex items-center space-x-2.5 px-4 py-3 bg-slate-900/95 border border-emerald-500/40 rounded-xl shadow-glow-emerald text-xs text-white backdrop-blur-md animate-bounce">
-          <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-          <span>{notification}</span>
+        <div className="fixed bottom-6 right-6 z-50 flex items-center space-x-2.5 px-4 py-3 neu-raised rounded-xl text-xs text-white backdrop-blur-md animate-fadeIn border border-emerald-500/30">
+          <div className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+          <span className="font-medium">{notification}</span>
         </div>
       )}
 
@@ -204,45 +219,47 @@ export function App() {
         onRunForecast={handleRunForecast}
         isRecalculating={isRecalculating}
         hasApiKey={hasApiKey}
+        theme={theme}
+        onToggleTheme={handleToggleTheme}
       />
 
-      {/* Main Content Area */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      {/* Main Content Area - Full-width Widescreen Layout */}
+      <main className="flex-1 max-w-[1720px] w-full mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 py-6">
         
-        {/* Top Info Banner */}
-        <div className="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl bg-gradient-to-r from-emerald-950/40 via-slate-900/60 to-cyan-950/40 border border-emerald-500/20 backdrop-blur-md">
-          <div className="flex items-center space-x-3">
-            <div className="p-2.5 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
-              <Zap className="w-5 h-5 text-emerald-400" />
+        {/* Top Shift Status & Quick Action Bar */}
+        <div className="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl neu-card neu-card-hover">
+          <div className="flex items-center space-x-3.5">
+            <div className="p-2.5 rounded-xl neu-well flex items-center justify-center text-emerald-400 border border-emerald-500/20">
+              <Zap className="w-4 h-4 text-emerald-400" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h1 className="text-base font-extrabold text-white">
-                  Active Shift Forecast: {currentPayload.prediction_day_of_week}, {currentPayload.prediction_date}
+                <h1 className="text-sm font-bold text-white tracking-tight">
+                  Active Shift Forecast: <span className="text-slate-200 font-semibold">{currentPayload.prediction_day_of_week}, {currentPayload.prediction_date}</span>
                 </h1>
-                <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                <span className="text-[10px] font-mono uppercase tracking-wider font-semibold px-2 py-0.5 rounded-md neu-well text-emerald-400 border border-emerald-500/20">
                   {currentPayload.restaurant.name}
                 </span>
               </div>
               <p className="text-xs text-slate-400 mt-0.5">
-                AI optimization active: Weather, Price Elasticity, Kitchen Capacity & Bayesian Safety Buffers.
+                Situational inputs active: Weather, price elasticity, kitchen staffing & Bayesian safety margins.
               </p>
             </div>
           </div>
 
-          <div className="flex items-center space-x-2">
+          <div className="flex items-center space-x-2.5">
             <button
               onClick={() => setIsJsonModalOpen(true)}
-              className="text-xs font-semibold px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-cyan-500/20 transition-all flex items-center gap-1.5 cursor-pointer"
+              className="neu-btn text-xs font-medium px-3.5 py-2 rounded-xl text-cyan-400 hover:text-cyan-300 flex items-center gap-1.5 cursor-pointer"
             >
-              <FileCode className="w-3.5 h-3.5" />
+              <FileCode className="w-3.5 h-3.5 text-cyan-400" />
               <span>Prompt JSON Tester</span>
             </button>
             <button
               onClick={() => setIsCopilotOpen(true)}
-              className="text-xs font-semibold px-3 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 transition-all flex items-center gap-1.5 cursor-pointer"
+              className="neu-btn text-xs font-medium px-3.5 py-2 rounded-xl text-emerald-400 hover:text-emerald-300 flex items-center gap-1.5 cursor-pointer"
             >
-              <Bot className="w-3.5 h-3.5" />
+              <Bot className="w-3.5 h-3.5 text-emerald-400" />
               <span>Ask AI Strategist</span>
             </button>
           </div>
@@ -274,6 +291,7 @@ export function App() {
           historicalData={currentPayload.historical_data.past_30_days}
           optimizationResult={optimizationResult}
           inventorySnapshot={currentPayload.inventory_snapshot}
+          theme={theme}
         />
 
         {/* Multi-Item Supply & Inventory Matrix */}
@@ -288,17 +306,17 @@ export function App() {
       </main>
 
       {/* Footer */}
-      <footer className="w-full border-t border-white/5 bg-slate-950/80 py-6 mt-12 text-center text-xs text-slate-500">
-        <div className="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <footer className="w-full border-t border-white/[0.04] bg-[#0A0E16] py-6 mt-12 text-xs text-slate-500">
+        <div className="max-w-[1720px] w-full mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center space-x-2">
-            <span className="font-extrabold text-slate-300">NostraRant</span>
+            <span className="font-bold text-slate-300">NostraRant</span>
             <span>—</span>
             <span>Intelligent Restaurant Supply Chain Optimization Platform</span>
           </div>
-          <div className="flex items-center space-x-4 text-slate-400">
+          <div className="flex items-center space-x-3 text-slate-400 text-[11px]">
             <span>Deterministic & AI Hybrid Engine</span>
             <span>•</span>
-            <span>Bayesian Safety Buffer Math</span>
+            <span>Bayesian Safety Buffers</span>
             <span>•</span>
             <span>Zero Food Waste Mission</span>
           </div>
