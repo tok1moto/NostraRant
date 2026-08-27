@@ -17,13 +17,16 @@ import {
   AlertTriangle,
   User,
   Cpu,
+  History,
 } from 'lucide-react';
 import {
+  DayOfWeek,
   FullSupplyChainOptimizationResult,
   InventoryItem,
   ItemAnalysisResult,
   DataAnomaly,
 } from '../types/supplyChain';
+import { EmptyState } from './EmptyState';
 
 interface InventoryTableProps {
   optimizationResult: FullSupplyChainOptimizationResult;
@@ -35,6 +38,7 @@ interface InventoryTableProps {
   onOpenAddModal: () => void;
   onOpenEditModal: (item: InventoryItem) => void;
   onDeleteItem: (itemId: string) => void;
+  onOpenMovementModal?: (ingredientId?: string) => void;
 }
 
 export const InventoryTable: React.FC<InventoryTableProps> = ({
@@ -47,6 +51,7 @@ export const InventoryTable: React.FC<InventoryTableProps> = ({
   onOpenAddModal,
   onOpenEditModal,
   onDeleteItem,
+  onOpenMovementModal,
 }) => {
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
@@ -210,7 +215,19 @@ export const InventoryTable: React.FC<InventoryTableProps> = ({
             </tr>
           </thead>
           <tbody className="divide-y divide-black/5 dark:divide-white/[0.04]">
-            {filteredItems.length === 0 ? (
+            {inventorySnapshot.length === 0 ? (
+              <tr>
+                <td colSpan={8} className="py-12 px-4 text-center">
+                  <EmptyState
+                    icon={<Package className="w-6 h-6 text-emerald-400" />}
+                    title="No Ingredients Tracked in PostgreSQL"
+                    description="Your database is clean. Add your restaurant ingredients and current stock levels to start tracking inventory, spoilage, and AI replenishment predictions."
+                    actionLabel="+ Add First Ingredient"
+                    onAction={onOpenAddModal}
+                  />
+                </td>
+              </tr>
+            ) : filteredItems.length === 0 ? (
               <tr>
                 <td colSpan={8} className="py-8 text-center text-slate-500 font-mono text-xs">
                   No ingredients match the selected category or search query.
@@ -426,6 +443,17 @@ export const InventoryTable: React.FC<InventoryTableProps> = ({
                       <td className="py-3 px-3 text-right">
                         <div className="flex items-center justify-end space-x-1.5">
                           
+                          {/* Record Stock Movement / Audit History Trigger */}
+                          {onOpenMovementModal && (
+                            <button
+                              onClick={() => onOpenMovementModal(item.item_id)}
+                              className="p-1.5 rounded-lg neu-well-sm text-cyan-400 hover:text-white transition-colors cursor-pointer"
+                              title="Record stock movement or view audit log"
+                            >
+                              <History className="w-3.5 h-3.5" />
+                            </button>
+                          )}
+
                           {/* Edit Modal Trigger */}
                           {rawItem && (
                             <button

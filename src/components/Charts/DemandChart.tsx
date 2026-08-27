@@ -11,14 +11,17 @@ import {
   ResponsiveContainer,
   Legend,
 } from 'recharts';
-import { TrendingUp, BarChart3, PieChart, ShieldAlert } from 'lucide-react';
+import { TrendingUp, BarChart3, PieChart, ShieldAlert, LineChart } from 'lucide-react';
 import { FullSupplyChainOptimizationResult, HistoricalDayRecord, InventoryItem } from '../../types/supplyChain';
+import { EmptyState } from '../EmptyState';
 
 interface DemandChartProps {
   historicalData: HistoricalDayRecord[];
   optimizationResult: FullSupplyChainOptimizationResult;
   inventorySnapshot: InventoryItem[];
   theme?: 'dark' | 'light';
+  onOpenSalesModal?: () => void;
+  onOpenAddModal?: () => void;
 }
 
 export const DemandChart: React.FC<DemandChartProps> = ({
@@ -26,8 +29,27 @@ export const DemandChart: React.FC<DemandChartProps> = ({
   optimizationResult,
   inventorySnapshot,
   theme = 'dark',
+  onOpenSalesModal,
+  onOpenAddModal,
 }) => {
   const isLight = theme === 'light';
+
+  // If no items in database, display clean empty state
+  if (optimizationResult.items.length === 0) {
+    return (
+      <div className="neu-card rounded-2xl p-6 mb-6">
+        <EmptyState
+          icon={<LineChart className="w-6 h-6 text-emerald-400" />}
+          title="Demand Visualizer Ready"
+          description="Once you store ingredients and record daily sales in PostgreSQL, NostraRant will plot your historical consumption curves and compound demand projections here."
+          actionLabel="+ Record Sales Data"
+          onAction={onOpenSalesModal}
+          secondaryActionLabel="+ Add Ingredients"
+          onSecondaryAction={onOpenAddModal}
+        />
+      </div>
+    );
+  }
 
   // Chart 1 data: Historical sales trend leading into today's prediction
   const primaryItem = optimizationResult.items[0];
