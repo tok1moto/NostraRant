@@ -15,7 +15,8 @@ export class GeminiSupplyChainService {
   private apiKey: string | null = null;
 
   constructor() {
-    this.apiKey = localStorage.getItem('nostrarant_gemini_api_key') || null;
+    const envKey = (import.meta as any).env?.VITE_GEMINI_API_KEY || '';
+    this.apiKey = localStorage.getItem('nostrarant_gemini_api_key') || (envKey.trim() ? envKey.trim() : null);
   }
 
   public setApiKey(key: string) {
