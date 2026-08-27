@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @layer base {
   html {
     font-feature-settings: "cv02", "cv03", "cv04", "cv11", "tnum";
@@ -234,7 +236,7 @@ input[type="range"]::-webkit-slider-thumb:active {
 }
 
 /* ==========================================================================
-   Light Mode Theme Adaptation Overrides
+   Light Mode Theme Adaptation & Contrast Calibration
    ========================================================================== */
 
 html.light .text-white {
@@ -254,13 +256,40 @@ html.light .text-slate-300 {
 }
 
 html.light .text-slate-400 {
-  color: #64748B !important;
+  color: #475569 !important;
 }
 
 html.light .text-slate-500 {
   color: #64748B !important;
 }
 
+/* Light mode semantic text & icon adjustments for crisp high contrast */
+html.light .text-emerald-400,
+html.light .text-emerald-300 {
+  color: #047857 !important; /* Deep emerald-700 */
+}
+
+html.light .text-cyan-400,
+html.light .text-cyan-300 {
+  color: #0369a1 !important; /* Deep sky-700 */
+}
+
+html.light .text-amber-400,
+html.light .text-amber-300 {
+  color: #b45309 !important; /* Deep amber-700 */
+}
+
+html.light .text-rose-400,
+html.light .text-rose-300 {
+  color: #be123c !important; /* Deep rose-700 */
+}
+
+html.light .text-purple-400,
+html.light .text-purple-300 {
+  color: #6b21a8 !important; /* Deep purple-800 */
+}
+
+/* Light mode background mappings */
 html.light .bg-\[\#0B0F17\] {
   background-color: #E6ECF5 !important;
 }
@@ -268,7 +297,7 @@ html.light .bg-\[\#0B0F17\] {
 html.light .bg-\[\#0B0F17\]\/90,
 html.light .bg-\[\#0B0F17\]\/95,
 html.light .bg-\[\#0B0F17\]\/60 {
-  background-color: rgba(230, 236, 245, 0.92) !important;
+  background-color: rgba(230, 236, 245, 0.94) !important;
 }
 
 html.light .bg-\[\#0D121B\] {
@@ -287,10 +316,44 @@ html.light .bg-\[\#0A0E16\] {
   background-color: #DDE5F0 !important;
 }
 
-html.light .bg-black\/75 {
-  background-color: rgba(15, 23, 42, 0.45) !important;
+html.light .bg-black\/75,
+html.light .bg-black\/80 {
+  background-color: rgba(15, 23, 42, 0.4) !important;
 }
 
+/* Bulletproof Table Row & Drawer States for Dark and Light Modes */
+.neu-table-row {
+  transition: background-color 0.15s ease;
+}
+
+html.dark .neu-table-row:hover,
+html:not(.light) .neu-table-row:hover {
+  background-color: #161C2B !important;
+}
+
+html.light .neu-table-row:hover {
+  background-color: #D3DEF0 !important; /* Elegant highlighted slate blue in light mode */
+}
+
+.neu-table-drawer {
+  border-bottom: 1px solid var(--neu-card-border);
+}
+
+html.dark .neu-table-drawer,
+html:not(.light) .neu-table-drawer {
+  background-color: #0B0F17 !important;
+}
+
+html.light .neu-table-drawer {
+  background-color: #DCE5F2 !important;
+}
+
+html.light thead {
+  background-color: #DFE7F3 !important;
+  color: #334155 !important;
+}
+
+/* Light mode border tints */
 html.light .border-white\/\[0\.05\],
 html.light .border-white\/\[0\.04\],
 html.light .border-white\/\[0\.06\],
@@ -302,6 +365,44 @@ html.light .border-white\/10 {
 html.light .divide-white\/\[0\.04\],
 html.light .divide-white\/5 {
   border-color: rgba(0, 0, 0, 0.08) !important;
+}
+
+html.light .border-emerald-500\/20,
+html.light .border-emerald-500\/30 {
+  border-color: rgba(4, 120, 87, 0.35) !important;
+}
+
+html.light .border-cyan-500\/20,
+html.light .border-cyan-500\/30 {
+  border-color: rgba(3, 105, 161, 0.35) !important;
+}
+
+html.light .border-amber-500\/20,
+html.light .border-amber-500\/30 {
+  border-color: rgba(180, 83, 9, 0.35) !important;
+}
+
+html.light .border-rose-500\/20,
+html.light .border-rose-500\/30 {
+  border-color: rgba(190, 18, 60, 0.35) !important;
+}
+
+html.light .border-purple-500\/20,
+html.light .border-purple-500\/30 {
+  border-color: rgba(107, 33, 168, 0.35) !important;
+}
+
+/* Light mode primary CTA button readability */
+html.light .neu-btn-primary {
+  background: linear-gradient(145deg, #059669, #047857) !important;
+  color: #FFFFFF !important;
+  box-shadow: 3px 3px 8px rgba(158, 170, 190, 0.6), -3px -3px 8px rgba(255, 255, 255, 0.95), 0 0 14px rgba(5, 150, 105, 0.25) !important;
+  border: 1px solid rgba(255, 255, 255, 0.7) !important;
+}
+
+html.light .neu-btn-primary:hover {
+  background: linear-gradient(145deg, #10b981, #059669) !important;
+  color: #FFFFFF !important;
 }
 
 html.light select option {
