@@ -56,7 +56,7 @@ export const Header: React.FC<HeaderProps> = ({
     <header className="sticky top-0 z-40 w-full border-b border-white/[0.05] bg-[#0B0F17]/90 backdrop-blur-xl">
       <div className="max-w-[1720px] w-full mx-auto px-4 sm:px-6 lg:px-8 xl:px-10">
         <div className="flex items-center justify-between h-20 gap-3">
-          
+
           {/* Logo & Brand */}
           <div className="flex items-center space-x-3.5 shrink-0">
             <div className="relative">
@@ -74,7 +74,7 @@ export const Header: React.FC<HeaderProps> = ({
                   NostraRant
                 </span>
                 <span className="px-2 py-0.5 text-[9px] uppercase tracking-wider font-mono font-semibold rounded-md neu-well text-emerald-400 border border-emerald-500/20">
-                  AI v2.4
+                  AI v1.0
                 </span>
               </div>
               <p className="text-[11px] text-slate-400 hidden sm:block">
@@ -131,7 +131,7 @@ export const Header: React.FC<HeaderProps> = ({
 
           {/* Right: Actions */}
           <div className="flex items-center space-x-2">
-            
+
             {/* Theme Toggle (Light/Dark Mode) */}
             <button
               onClick={onToggleTheme}
@@ -180,11 +180,10 @@ export const Header: React.FC<HeaderProps> = ({
             {/* Gemini API Key */}
             <button
               onClick={onOpenApiKeyModal}
-              className={`p-2 rounded-xl text-xs font-medium cursor-pointer ${
-                hasApiKey
+              className={`p-2 rounded-xl text-xs font-medium cursor-pointer ${hasApiKey
                   ? 'neu-btn text-purple-400 border-purple-500/30'
                   : 'neu-btn text-slate-400 hover:text-white'
-              }`}
+                }`}
               title={hasApiKey ? 'Live Gemini AI Connected' : 'Configure Gemini API Key'}
             >
               <Key className="w-3.5 h-3.5" />
@@ -193,11 +192,10 @@ export const Header: React.FC<HeaderProps> = ({
             {/* AI Copilot Drawer Toggle */}
             <button
               onClick={onToggleCopilot}
-              className={`flex items-center space-x-1.5 px-3 py-2 rounded-xl text-xs font-medium cursor-pointer ${
-                isCopilotOpen
+              className={`flex items-center space-x-1.5 px-3 py-2 rounded-xl text-xs font-medium cursor-pointer ${isCopilotOpen
                   ? 'neu-btn-active text-emerald-300'
                   : 'neu-btn text-slate-300 hover:text-white'
-              }`}
+                }`}
               title="Toggle AI Manager Copilot"
             >
               <Bot className="w-3.5 h-3.5 text-emerald-400" />
