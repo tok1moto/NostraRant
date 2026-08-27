@@ -2,22 +2,17 @@ import React, { useState } from 'react';
 import {
   Package,
   AlertCircle,
-  Clock,
   TrendingUp,
   DollarSign,
   ChevronDown,
   ChevronUp,
   Sparkles,
-  ShoppingBag,
-  Info,
   CheckCircle2,
   Calendar,
   Layers,
   Search,
-  Filter,
 } from 'lucide-react';
 import {
-  CategoryType,
   FullSupplyChainOptimizationResult,
   InventoryItem,
   ItemAnalysisResult,
@@ -66,24 +61,24 @@ export const InventoryTable: React.FC<InventoryTableProps> = ({
   const getUrgencyBadge = (urgency: string) => {
     switch (urgency) {
       case 'CRITICAL':
-        return 'bg-rose-500/20 text-rose-300 border-rose-500/40 animate-pulse';
+        return 'neu-well-sm text-rose-400 border-rose-500/30';
       case 'HIGH':
-        return 'bg-amber-500/20 text-amber-300 border-amber-500/40';
+        return 'neu-well-sm text-amber-400 border-amber-500/30';
       case 'MEDIUM':
-        return 'bg-cyan-500/20 text-cyan-300 border-cyan-500/40';
+        return 'neu-well-sm text-cyan-400 border-cyan-500/30';
       default:
-        return 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20';
+        return 'neu-well-sm text-emerald-400 border-emerald-500/20';
     }
   };
 
   return (
-    <div className="glass-panel rounded-2xl p-5 mb-6 border border-white/10">
+    <div className="neu-card rounded-2xl p-5 mb-6">
       
       {/* Controls Bar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
         <div>
-          <h3 className="text-lg font-bold text-white flex items-center gap-2">
-            <Package className="w-5 h-5 text-emerald-400" />
+          <h3 className="text-sm font-bold text-white flex items-center gap-2 tracking-tight">
+            <Package className="w-4 h-4 text-emerald-400" />
             Active Inventory & AI Supply Replenishment Matrix
           </h3>
           <p className="text-xs text-slate-400">
@@ -100,19 +95,19 @@ export const InventoryTable: React.FC<InventoryTableProps> = ({
               placeholder="Search ingredient..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="bg-slate-900/80 text-xs text-slate-200 pl-8 pr-3 py-1.5 rounded-xl border border-white/10 focus:border-emerald-500 focus:outline-none w-44 sm:w-56"
+              className="neu-input text-xs text-slate-200 pl-8 pr-3 py-1.5 rounded-xl w-44 sm:w-52"
             />
           </div>
 
           {/* Category Tabs */}
-          <div className="flex items-center bg-slate-900/80 p-1 rounded-xl border border-white/10 text-xs">
+          <div className="flex items-center neu-well p-1 rounded-xl text-xs">
             {['all', 'protein', 'produce', 'dairy', 'dry_goods'].map((cat) => (
               <button
                 key={cat}
                 onClick={() => setSelectedCategory(cat)}
-                className={`px-2.5 py-1 rounded-lg capitalize transition-all cursor-pointer ${
+                className={`px-2.5 py-1 rounded-lg capitalize transition-all cursor-pointer text-xs ${
                   selectedCategory === cat
-                    ? 'bg-emerald-500 text-black font-semibold shadow-sm'
+                    ? 'neu-btn-active text-emerald-400 font-semibold shadow-inner'
                     : 'text-slate-400 hover:text-slate-200'
                 }`}
               >
@@ -124,9 +119,9 @@ export const InventoryTable: React.FC<InventoryTableProps> = ({
       </div>
 
       {/* Table Container */}
-      <div className="overflow-x-auto rounded-xl border border-white/5">
+      <div className="overflow-x-auto rounded-xl neu-well-sm border border-white/[0.04]">
         <table className="w-full text-left text-xs text-slate-300">
-          <thead className="bg-slate-900/80 uppercase font-semibold text-[11px] text-slate-400 tracking-wider border-b border-white/10">
+          <thead className="bg-[#0D121B] uppercase font-mono font-semibold text-[10px] text-slate-400 tracking-wider border-b border-white/[0.05]">
             <tr>
               <th className="py-3 px-4">Item Details</th>
               <th className="py-3 px-4">Current Stock</th>
@@ -138,7 +133,7 @@ export const InventoryTable: React.FC<InventoryTableProps> = ({
               <th className="py-3 px-4 text-right">Actions</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-white/5 bg-slate-950/40">
+          <tbody className="divide-y divide-white/[0.04]">
             {filteredItems.map((item) => {
               const rawItem = inventorySnapshot.find((i) => i.item_id === item.item_id);
               const daysLeft = rawItem ? getDaysUntilExpiry(rawItem.spoilage_date) : 3;
@@ -148,45 +143,45 @@ export const InventoryTable: React.FC<InventoryTableProps> = ({
 
               return (
                 <React.Fragment key={item.item_id}>
-                  <tr className={`hover:bg-slate-800/40 transition-colors ${hasShortfall ? 'bg-rose-500/[0.03]' : ''}`}>
+                  <tr className={`hover:bg-[#161C2B] transition-colors ${hasShortfall ? 'bg-rose-500/[0.02]' : ''}`}>
                     
                     {/* Item Details */}
-                    <td className="py-3.5 px-4">
+                    <td className="py-3 px-4">
                       <div className="flex items-center space-x-2.5">
                         <button
                           onClick={() => setExpandedItemId(isExpanded ? null : item.item_id)}
-                          className="p-1 rounded hover:bg-slate-800 text-slate-400 hover:text-white cursor-pointer"
+                          className="p-1 rounded-md neu-well-sm text-slate-400 hover:text-white cursor-pointer"
                         >
                           {isExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
                         </button>
                         <div>
-                          <div className="font-bold text-white text-sm flex items-center gap-1.5">
+                          <div className="font-bold text-white text-xs flex items-center gap-1.5">
                             {item.item_name}
                             <span className="text-[10px] font-medium text-slate-500 uppercase font-mono">
                               ({item.item_id})
                             </span>
                           </div>
-                          <div className="text-[11px] text-slate-400 flex items-center gap-2 mt-0.5">
-                            <span className="capitalize px-1.5 py-0.2 rounded bg-slate-800 text-slate-300">
+                          <div className="text-[10px] text-slate-400 flex items-center gap-2 mt-0.5 font-mono">
+                            <span className="capitalize px-1.5 py-0.2 rounded neu-well-sm text-slate-300">
                               {rawItem?.category || 'General'}
                             </span>
-                            <span>Unit Cost: ${rawItem?.unit_cost.toFixed(2)}</span>
+                            <span>Cost: ${rawItem?.unit_cost.toFixed(2)}</span>
                             <span>•</span>
-                            <span>Menu Price: ${rawItem?.selling_price.toFixed(2)}</span>
+                            <span>Menu: ${rawItem?.selling_price.toFixed(2)}</span>
                           </div>
                         </div>
                       </div>
                     </td>
 
                     {/* Current Stock */}
-                    <td className="py-3.5 px-4 font-medium">
+                    <td className="py-3 px-4 font-medium">
                       {editingStockId === item.item_id ? (
                         <div className="flex items-center space-x-1">
                           <input
                             type="number"
                             value={editStockValue}
                             onChange={(e) => setEditStockValue(e.target.value)}
-                            className="w-16 bg-slate-800 border border-emerald-500 text-white rounded px-1.5 py-0.5 text-xs"
+                            className="w-16 neu-input text-white rounded-lg px-2 py-0.5 text-xs font-mono"
                             autoFocus
                           />
                           <button
@@ -194,7 +189,7 @@ export const InventoryTable: React.FC<InventoryTableProps> = ({
                               onUpdateStock(item.item_id, Number(editStockValue));
                               setEditingStockId(null);
                             }}
-                            className="text-emerald-400 hover:text-emerald-300 text-xs px-1 cursor-pointer"
+                            className="text-emerald-400 hover:text-emerald-300 text-xs px-1 font-semibold cursor-pointer"
                           >
                             Save
                           </button>
@@ -208,7 +203,7 @@ export const InventoryTable: React.FC<InventoryTableProps> = ({
                           className="cursor-pointer group flex items-center gap-1.5"
                           title="Click to edit stock level"
                         >
-                          <span className="text-sm font-bold text-white group-hover:text-emerald-400">
+                          <span className="text-xs font-bold text-white group-hover:text-emerald-400 tabular-nums font-mono">
                             {item.inventory_analysis.current_stock} {rawItem?.unit || 'units'}
                           </span>
                           <span className="text-[10px] text-slate-500 opacity-0 group-hover:opacity-100 transition-opacity">
@@ -219,62 +214,62 @@ export const InventoryTable: React.FC<InventoryTableProps> = ({
                     </td>
 
                     {/* Expiry Countdown */}
-                    <td className="py-3.5 px-4">
+                    <td className="py-3 px-4">
                       <div className="flex items-center space-x-1.5">
-                        <Calendar className="w-3.5 h-3.5 text-slate-400" />
+                        <Calendar className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                         <div>
-                          <div className="text-xs font-semibold text-slate-200">{rawItem?.spoilage_date}</div>
+                          <div className="text-xs font-semibold text-slate-200 font-mono">{rawItem?.spoilage_date}</div>
                           <span
-                            className={`text-[10px] font-bold px-1.5 py-0.2 rounded inline-block ${
+                            className={`text-[9px] font-mono font-bold px-1.5 py-0.2 rounded inline-block border ${
                               daysLeft <= 1
-                                ? 'bg-rose-500/20 text-rose-300 border border-rose-500/40'
+                                ? 'neu-well-sm text-rose-300 border-rose-500/30'
                                 : daysLeft <= 2
-                                ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40'
-                                : 'text-slate-400'
+                                ? 'neu-well-sm text-amber-300 border-amber-500/30'
+                                : 'neu-well-sm text-slate-400 border-white/[0.04]'
                             }`}
                           >
-                            {daysLeft <= 0 ? 'Expired Today' : `${daysLeft}d shelf buffer`}
+                            {daysLeft <= 0 ? 'Expired Today' : `${daysLeft}d buffer`}
                           </span>
                         </div>
                       </div>
                     </td>
 
                     {/* Forecast Demand */}
-                    <td className="py-3.5 px-4">
+                    <td className="py-3 px-4">
                       <div className="flex items-center space-x-1.5">
-                        <TrendingUp className="w-3.5 h-3.5 text-emerald-400" />
+                        <TrendingUp className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
                         <div>
-                          <div className="text-sm font-bold text-emerald-300">
+                          <div className="text-xs font-bold text-emerald-300 tabular-nums font-mono">
                             {item.prediction.forecast_demand_units} {rawItem?.unit}
                           </div>
-                          <div className="text-[10px] text-slate-400">
-                            Confidence: {Math.round(item.prediction.forecast_confidence * 100)}%
+                          <div className="text-[10px] text-slate-400 font-mono">
+                            Conf: {Math.round(item.prediction.forecast_confidence * 100)}%
                           </div>
                         </div>
                       </div>
                     </td>
 
                     {/* Shortfall / Waste */}
-                    <td className="py-3.5 px-4">
+                    <td className="py-3 px-4">
                       {hasShortfall ? (
-                        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-rose-500/20 text-rose-400 border border-rose-500/30">
+                        <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-mono font-bold neu-well-sm text-rose-400 border border-rose-500/30">
                           <AlertCircle className="w-3 h-3 mr-1" /> -{item.inventory_analysis.shortfall} {rawItem?.unit} Short
                         </span>
                       ) : hasWaste ? (
-                        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-amber-500/20 text-amber-400 border border-amber-500/30">
-                          ⚠️ {item.inventory_analysis.projected_waste_units} {rawItem?.unit} Spoilage Risk
+                        <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-mono font-bold neu-well-sm text-amber-400 border border-amber-500/30">
+                          ⚠️ {item.inventory_analysis.projected_waste_units} {rawItem?.unit} Spoilage
                         </span>
                       ) : (
-                        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                          <CheckCircle2 className="w-3 h-3 mr-1" /> In Balance
+                        <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-mono font-medium neu-well-sm text-emerald-400 border border-emerald-500/20">
+                          <CheckCircle2 className="w-3 h-3 mr-1" /> Balanced
                         </span>
                       )}
                     </td>
 
                     {/* Suggested Order */}
-                    <td className="py-3.5 px-4">
+                    <td className="py-3 px-4">
                       <div>
-                        <div className="text-sm font-bold text-white">
+                        <div className="text-xs font-bold text-white tabular-nums font-mono">
                           {item.recommendation.suggested_order_quantity > 0 ? (
                             <span>{item.recommendation.suggested_order_quantity} {rawItem?.unit}</span>
                           ) : (
@@ -282,17 +277,17 @@ export const InventoryTable: React.FC<InventoryTableProps> = ({
                           )}
                         </div>
                         {item.recommendation.total_cost > 0 && (
-                          <div className="text-[10px] text-slate-400">
-                            Est Cost: ${item.recommendation.total_cost.toFixed(2)}
+                          <div className="text-[10px] text-slate-400 font-mono">
+                            Est: ${item.recommendation.total_cost.toFixed(2)}
                           </div>
                         )}
                       </div>
                     </td>
 
                     {/* Urgency */}
-                    <td className="py-3.5 px-4 text-center">
+                    <td className="py-3 px-4 text-center">
                       <span
-                        className={`inline-block px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wide border ${getUrgencyBadge(
+                        className={`inline-block px-2.5 py-0.5 rounded-md text-[10px] font-mono font-bold uppercase tracking-wider border ${getUrgencyBadge(
                           item.recommendation.urgency
                         )}`}
                       >
@@ -301,16 +296,16 @@ export const InventoryTable: React.FC<InventoryTableProps> = ({
                     </td>
 
                     {/* Actions */}
-                    <td className="py-3.5 px-4 text-right">
+                    <td className="py-3 px-4 text-right">
                       {item.recommendation.suggested_order_quantity > 0 ? (
                         <button
                           onClick={() => onPlaceSingleOrder(item)}
-                          className="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-black font-semibold text-xs transition-all shadow-glow-emerald hover:scale-105 active:scale-95 cursor-pointer"
+                          className="px-3 py-1.5 rounded-xl neu-btn-primary text-xs font-semibold cursor-pointer"
                         >
                           Order {item.recommendation.suggested_order_quantity} {rawItem?.unit}
                         </button>
                       ) : (
-                        <span className="text-[11px] text-slate-500 font-medium">Sufficient</span>
+                        <span className="text-[11px] text-slate-500 font-mono">Sufficient</span>
                       )}
                     </td>
 
@@ -318,19 +313,19 @@ export const InventoryTable: React.FC<InventoryTableProps> = ({
 
                   {/* Expanded Detail Panel */}
                   {isExpanded && (
-                    <tr className="bg-slate-900/70 border-b border-white/10">
-                      <td colSpan={8} className="p-4 sm:p-6">
-                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 bg-slate-950/60 p-4 rounded-xl border border-white/5">
+                    <tr className="bg-[#0B0F17] border-b border-white/[0.05]">
+                      <td colSpan={8} className="p-4 sm:p-5">
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 neu-well p-4 rounded-xl">
                           
                           {/* Prediction & Confidence */}
                           <div>
-                            <div className="text-xs font-bold uppercase tracking-wider text-emerald-400 mb-1.5 flex items-center gap-1">
+                            <div className="text-[11px] font-mono font-bold uppercase tracking-wider text-emerald-400 mb-1.5 flex items-center gap-1">
                               <Sparkles className="w-3.5 h-3.5" /> AI Prediction Breakdown
                             </div>
                             <p className="text-xs text-slate-300 leading-relaxed mb-2">
                               {item.prediction.confidence_reasoning}
                             </p>
-                            <div className="text-[11px] text-slate-400">
+                            <div className="text-[11px] text-slate-400 font-mono">
                               <span className="font-semibold text-slate-200">Confidence Score:</span>{' '}
                               {(item.prediction.forecast_confidence * 100).toFixed(0)}%
                             </div>
@@ -338,17 +333,17 @@ export const InventoryTable: React.FC<InventoryTableProps> = ({
 
                           {/* Order Reasoning & Financials */}
                           <div>
-                            <div className="text-xs font-bold uppercase tracking-wider text-cyan-400 mb-1.5 flex items-center gap-1">
+                            <div className="text-[11px] font-mono font-bold uppercase tracking-wider text-cyan-400 mb-1.5 flex items-center gap-1">
                               <DollarSign className="w-3.5 h-3.5" /> Replenishment & Financials
                             </div>
                             <p className="text-xs text-slate-300 leading-relaxed mb-2">
                               {item.recommendation.suggested_order_quantity_reasoning}
                             </p>
-                            <div className="flex flex-wrap gap-2 text-[11px]">
-                              <span className="px-2 py-0.5 rounded bg-slate-800 text-slate-300">
-                                Gross Rev Impact: ${item.recommendation.expected_revenue_impact.toFixed(2)}
+                            <div className="flex flex-wrap gap-2 text-[11px] font-mono">
+                              <span className="px-2 py-0.5 rounded-md neu-well-sm text-slate-300">
+                                Rev: ${item.recommendation.expected_revenue_impact.toFixed(2)}
                               </span>
-                              <span className="px-2 py-0.5 rounded bg-slate-800 text-emerald-400 font-semibold">
+                              <span className="px-2 py-0.5 rounded-md neu-well-sm text-emerald-400 font-semibold">
                                 ROI: +{item.recommendation.roi_percent}%
                               </span>
                             </div>
@@ -356,10 +351,10 @@ export const InventoryTable: React.FC<InventoryTableProps> = ({
 
                           {/* Risk & Scenarios */}
                           <div>
-                            <div className="text-xs font-bold uppercase tracking-wider text-purple-400 mb-1.5 flex items-center gap-1">
-                              <Layers className="w-3.5 h-3.5" /> Alternative Scenarios & Manager Note
+                            <div className="text-[11px] font-mono font-bold uppercase tracking-wider text-purple-400 mb-1.5 flex items-center gap-1">
+                              <Layers className="w-3.5 h-3.5" /> Scenarios & Manager Notes
                             </div>
-                            <div className="space-y-1.5 text-[11px] text-slate-300 mb-2">
+                            <div className="space-y-1.5 text-[11px] text-slate-300 mb-2 font-mono">
                               <div>
                                 <span className="font-semibold text-amber-300">Promo Surge (+20%):</span>{' '}
                                 {item.risk_assessment.alternative_scenarios?.promo_surge_high?.demand_units || 'N/A'} units
@@ -369,7 +364,7 @@ export const InventoryTable: React.FC<InventoryTableProps> = ({
                                 {item.risk_assessment.alternative_scenarios?.staffing_bottleneck?.demand_units || 'N/A'} units
                               </div>
                             </div>
-                            <div className="p-2 rounded bg-slate-900 border border-white/5 text-[11px] text-slate-300 italic">
+                            <div className="p-2.5 rounded-lg neu-well-sm text-[11px] text-slate-300 italic">
                               "{item.notes_for_manager}"
                             </div>
                           </div>

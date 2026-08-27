@@ -66,19 +66,19 @@ export const JsonPayloadModal: React.FC<JsonPayloadModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-fadeIn">
-      <div className="bg-slate-900 border border-white/10 rounded-2xl w-full max-w-4xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-md animate-fadeIn">
+      <div className="bg-[#0E131F] border border-white/[0.06] rounded-2xl w-full max-w-4xl max-h-[90vh] flex flex-col neu-raised overflow-hidden">
         
         {/* Modal Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-white/10 bg-slate-950/80">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-white/[0.05] bg-[#0B0F17]/90">
           <div className="flex items-center space-x-3">
-            <div className="p-2 rounded-xl bg-cyan-500/10 border border-cyan-500/20 text-cyan-400">
-              <FileCode className="w-5 h-5" />
+            <div className="p-2 rounded-xl neu-well text-cyan-400 border border-cyan-500/20">
+              <FileCode className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="text-base font-bold text-white flex items-center gap-2">
+              <h3 className="text-sm font-bold text-white flex items-center gap-2 tracking-tight">
                 NostraRant JSON AI Engine Interface
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                <span className="text-[9px] font-mono px-2 py-0.5 rounded-md neu-well text-emerald-400 border border-emerald-500/20">
                   Strict Schema Validated
                 </span>
               </h3>
@@ -90,41 +90,41 @@ export const JsonPayloadModal: React.FC<JsonPayloadModalProps> = ({
 
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer"
+            className="p-1.5 rounded-lg neu-btn text-slate-400 hover:text-white cursor-pointer"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Tab Navigation */}
-        <div className="flex items-center justify-between px-6 py-2.5 bg-slate-900 border-b border-white/5 text-xs">
-          <div className="flex items-center space-x-2">
+        <div className="flex items-center justify-between px-6 py-2.5 bg-[#0B0F17]/60 border-b border-white/[0.04] text-xs">
+          <div className="flex items-center space-x-2 neu-well p-1 rounded-xl">
             <button
               onClick={() => setActiveTab('output')}
-              className={`px-3 py-1.5 rounded-lg font-semibold transition-colors cursor-pointer ${
+              className={`px-3 py-1.5 rounded-lg font-mono text-[11px] font-semibold transition-all cursor-pointer ${
                 activeTab === 'output'
-                  ? 'bg-emerald-500 text-black shadow-glow-emerald'
-                  : 'text-slate-400 hover:text-white hover:bg-slate-800'
+                  ? 'neu-btn-active text-emerald-400 shadow-inner'
+                  : 'text-slate-400 hover:text-white'
               }`}
             >
-              ✨ AI Output JSON (Prompt Response)
+              AI Output JSON
             </button>
             <button
               onClick={() => setActiveTab('input')}
-              className={`px-3 py-1.5 rounded-lg font-semibold transition-colors cursor-pointer ${
+              className={`px-3 py-1.5 rounded-lg font-mono text-[11px] font-semibold transition-all cursor-pointer ${
                 activeTab === 'input'
-                  ? 'bg-cyan-500 text-black shadow-glow-cyan'
-                  : 'text-slate-400 hover:text-white hover:bg-slate-800'
+                  ? 'neu-btn-active text-cyan-400 shadow-inner'
+                  : 'text-slate-400 hover:text-white'
               }`}
             >
-              📥 Input Payload (Edit & Run)
+              Input Payload
             </button>
           </div>
 
           <div className="flex items-center space-x-2">
             <button
               onClick={() => handleCopy(activeTab === 'output' ? outputJsonText : inputJsonText)}
-              className="flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium border border-white/10 transition-colors cursor-pointer"
+              className="flex items-center space-x-1.5 px-3 py-1.5 rounded-xl neu-btn text-slate-200 text-xs font-medium cursor-pointer"
             >
               {copied ? (
                 <>
@@ -133,7 +133,7 @@ export const JsonPayloadModal: React.FC<JsonPayloadModalProps> = ({
                 </>
               ) : (
                 <>
-                  <Copy className="w-3.5 h-3.5" />
+                  <Copy className="w-3.5 h-3.5 text-slate-400" />
                   <span>Copy JSON</span>
                 </>
               )}
@@ -142,21 +142,21 @@ export const JsonPayloadModal: React.FC<JsonPayloadModalProps> = ({
         </div>
 
         {/* Modal Body */}
-        <div className="flex-1 p-6 overflow-y-auto font-mono text-xs">
+        <div className="flex-1 p-6 overflow-y-auto font-mono text-xs bg-[#0B0F17]">
           {activeTab === 'output' ? (
             <div className="relative">
-              <div className="absolute top-2 right-2 text-[10px] text-slate-500 uppercase tracking-widest font-sans font-bold bg-slate-900/90 px-2 py-1 rounded border border-white/10">
+              <div className="absolute top-2 right-2 text-[10px] text-slate-400 uppercase tracking-widest font-mono font-bold neu-well-sm px-2.5 py-1 rounded-md border border-white/[0.05]">
                 item_id: {primaryItemResult.item_id || 'CHICKEN_BREAST'}
               </div>
-              <pre className="p-4 rounded-xl bg-slate-950 border border-white/10 text-emerald-300 overflow-x-auto leading-relaxed selection:bg-emerald-500/30">
+              <pre className="p-4 rounded-xl neu-well text-emerald-300 overflow-x-auto leading-relaxed selection:bg-emerald-500/20">
                 {outputJsonText}
               </pre>
             </div>
           ) : (
             <div className="space-y-3">
               {jsonError && (
-                <div className="p-3 rounded-lg bg-rose-500/20 border border-rose-500/40 text-rose-300 text-xs flex items-center gap-2">
-                  <AlertCircle className="w-4 h-4 shrink-0" />
+                <div className="p-3 rounded-xl neu-well border border-rose-500/30 text-rose-300 text-xs flex items-center gap-2">
+                  <AlertCircle className="w-4 h-4 shrink-0 text-rose-400" />
                   <span>{jsonError}</span>
                 </div>
               )}
@@ -164,7 +164,7 @@ export const JsonPayloadModal: React.FC<JsonPayloadModalProps> = ({
                 value={inputJsonText}
                 onChange={(e) => setInputJsonText(e.target.value)}
                 rows={18}
-                className="w-full p-4 rounded-xl bg-slate-950 border border-white/10 text-cyan-300 focus:border-cyan-400 focus:outline-none leading-relaxed font-mono text-xs"
+                className="w-full p-4 rounded-xl neu-input text-cyan-300 leading-relaxed font-mono text-xs"
                 placeholder="Paste your JSON input payload here..."
               />
             </div>
@@ -172,36 +172,36 @@ export const JsonPayloadModal: React.FC<JsonPayloadModalProps> = ({
         </div>
 
         {/* Modal Footer */}
-        <div className="flex items-center justify-between px-6 py-4 border-t border-white/10 bg-slate-950/80">
-          <div className="text-xs text-slate-400">
+        <div className="flex items-center justify-between px-6 py-4 border-t border-white/[0.05] bg-[#0B0F17]/90">
+          <div className="text-[11px] text-slate-400 font-mono">
             {activeTab === 'output' ? (
-              <span>Conforms to: <code>item_id</code>, <code>prediction</code>, <code>inventory_analysis</code>, <code>recommendation</code>, <code>risk_assessment</code>, <code>notes_for_manager</code>.</span>
+              <span>Schema: <code>prediction</code>, <code>inventory_analysis</code>, <code>recommendation</code>, <code>risk_assessment</code>.</span>
             ) : (
-              <span>Paste custom restaurant payload or modify values directly to test scenarios.</span>
+              <span>Modify JSON payload to simulate custom kitchen scenarios.</span>
             )}
           </div>
 
-          <div className="flex items-center space-x-2.5">
+          <div className="flex items-center space-x-2">
             {activeTab === 'input' && (
               <>
                 <button
                   onClick={handleLoadCurrentInput}
-                  className="px-3 py-1.5 rounded-xl text-slate-400 hover:text-white bg-slate-800 text-xs font-medium cursor-pointer"
+                  className="px-3.5 py-1.5 rounded-xl neu-btn text-slate-300 text-xs font-medium cursor-pointer"
                 >
-                  Reset to Current
+                  Reset to Baseline
                 </button>
                 <button
                   onClick={handleExecuteCustomJson}
-                  className="flex items-center space-x-1.5 px-4 py-1.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-black font-semibold text-xs shadow-glow-cyan cursor-pointer transition-all hover:scale-105"
+                  className="flex items-center space-x-1.5 px-4 py-1.5 rounded-xl neu-btn-primary text-xs font-semibold cursor-pointer"
                 >
-                  <Play className="w-3.5 h-3.5 fill-black" />
+                  <Play className="w-3 h-3 fill-black" />
                   <span>Run Custom Forecast</span>
                 </button>
               </>
             )}
             <button
               onClick={onClose}
-              className="px-4 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-medium transition-colors cursor-pointer"
+              className="px-4 py-1.5 rounded-xl neu-btn text-white text-xs font-medium cursor-pointer"
             >
               Close
             </button>

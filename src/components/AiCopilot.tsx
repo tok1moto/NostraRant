@@ -1,14 +1,10 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import {
   X,
   Bot,
   Send,
   Sparkles,
   RefreshCw,
-  MessageSquare,
-  ChevronRight,
-  TrendingUp,
-  AlertTriangle,
   Lightbulb,
 } from 'lucide-react';
 import { geminiService, ChatMessage } from '../services/geminiService';
@@ -118,18 +114,18 @@ export const AiCopilot: React.FC<AiCopilotProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-y-0 right-0 z-50 w-full sm:w-[480px] bg-slate-900 border-l border-white/10 shadow-2xl flex flex-col animate-slideLeft">
+    <div className="fixed inset-y-0 right-0 z-50 w-full sm:w-[480px] bg-[#0E131F] border-l border-white/[0.05] neu-raised flex flex-col animate-slideLeft">
       
       {/* Drawer Header */}
-      <div className="flex items-center justify-between px-5 py-4 border-b border-white/10 bg-slate-950/90">
+      <div className="flex items-center justify-between px-5 py-4 border-b border-white/[0.05] bg-[#0B0F17]/95">
         <div className="flex items-center space-x-3">
-          <div className="p-2 rounded-xl bg-gradient-to-tr from-emerald-500 to-teal-400 text-black shadow-glow-emerald">
-            <Bot className="w-5 h-5" />
+          <div className="p-2 rounded-xl neu-well text-emerald-400 border border-emerald-500/20">
+            <Bot className="w-4 h-4" />
           </div>
           <div>
-            <h3 className="text-sm font-bold text-white flex items-center gap-2">
+            <h3 className="text-xs font-bold text-white flex items-center gap-2 tracking-tight">
               NostraRant AI Supply Advisor
-              <span className="text-[10px] px-2 py-0.2 rounded-full bg-emerald-500/20 text-emerald-300 font-semibold">
+              <span className="text-[9px] font-mono px-2 py-0.2 rounded-md neu-well text-emerald-400 font-semibold border border-emerald-500/20">
                 Online
               </span>
             </h3>
@@ -139,9 +135,9 @@ export const AiCopilot: React.FC<AiCopilotProps> = ({
 
         <button
           onClick={onClose}
-          className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer"
+          className="p-1.5 rounded-lg neu-btn text-slate-400 hover:text-white cursor-pointer"
         >
-          <X className="w-5 h-5" />
+          <X className="w-4 h-4" />
         </button>
       </div>
 
@@ -149,15 +145,15 @@ export const AiCopilot: React.FC<AiCopilotProps> = ({
       <div className="flex-1 p-4 overflow-y-auto space-y-4">
         
         {/* Executive Operational Brief Card */}
-        <div className="bg-slate-950/70 border border-white/10 rounded-xl p-4 relative overflow-hidden">
+        <div className="neu-well rounded-xl p-4 relative overflow-hidden">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
+            <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
               <Sparkles className="w-3.5 h-3.5" /> Shift Executive Brief
             </span>
             <button
               onClick={loadExecutiveBrief}
               disabled={isLoadingBrief}
-              className="text-slate-400 hover:text-white p-1 rounded hover:bg-slate-800 transition-colors cursor-pointer"
+              className="text-slate-400 hover:text-white p-1 rounded-md neu-well-sm cursor-pointer"
               title="Regenerate Brief"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${isLoadingBrief ? 'animate-spin' : ''}`} />
@@ -167,7 +163,7 @@ export const AiCopilot: React.FC<AiCopilotProps> = ({
           {isLoadingBrief ? (
             <div className="py-4 text-center text-xs text-slate-400 flex items-center justify-center gap-2">
               <RefreshCw className="w-4 h-4 animate-spin text-emerald-400" />
-              <span>Analyzing order patterns & weather matrices...</span>
+              <span className="font-mono text-[11px]">Analyzing supply matrices...</span>
             </div>
           ) : (
             <div className="text-xs text-slate-300 leading-relaxed whitespace-pre-line">
@@ -178,15 +174,15 @@ export const AiCopilot: React.FC<AiCopilotProps> = ({
 
         {/* Quick Suggestion Chips */}
         <div className="space-y-1.5">
-          <div className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider flex items-center gap-1">
-            <Lightbulb className="w-3.5 h-3.5 text-amber-400" /> Quick Strategic Inquiries
+          <div className="text-[10px] font-mono font-semibold text-slate-400 uppercase tracking-wider flex items-center gap-1">
+            <Lightbulb className="w-3.5 h-3.5 text-amber-400" /> Strategic Inquiries
           </div>
           <div className="flex flex-wrap gap-1.5">
             {QUICK_PROMPTS.map((prompt, idx) => (
               <button
                 key={idx}
                 onClick={() => handleSendMessage(prompt)}
-                className="text-[11px] bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white px-2.5 py-1 rounded-lg border border-white/5 transition-all text-left cursor-pointer"
+                className="text-[11px] neu-btn text-slate-300 hover:text-white px-2.5 py-1 rounded-lg text-left cursor-pointer"
               >
                 {prompt}
               </button>
@@ -204,24 +200,24 @@ export const AiCopilot: React.FC<AiCopilotProps> = ({
               }`}
             >
               <div
-                className={`max-w-[90%] p-3.5 rounded-2xl text-xs leading-relaxed ${
+                className={`max-w-[90%] p-3 rounded-2xl text-xs leading-relaxed ${
                   msg.sender === 'user'
-                    ? 'bg-emerald-500 text-black font-medium rounded-tr-none'
-                    : 'bg-slate-800/90 text-slate-200 border border-white/10 rounded-tl-none'
+                    ? 'neu-btn-primary font-medium rounded-tr-none'
+                    : 'neu-card text-slate-200 rounded-tl-none border border-white/[0.05]'
                 }`}
               >
                 <div className="whitespace-pre-line">{msg.text}</div>
               </div>
-              <span className="text-[10px] text-slate-500 mt-1 px-1">{msg.timestamp}</span>
+              <span className="text-[9px] font-mono text-slate-500 mt-1 px-1">{msg.timestamp}</span>
             </div>
           ))}
 
           {isTyping && (
-            <div className="flex items-center space-x-2 bg-slate-800/60 text-slate-400 text-xs px-3 py-2 rounded-xl w-fit">
-              <div className="w-2 h-2 rounded-full bg-emerald-400 animate-bounce" />
-              <div className="w-2 h-2 rounded-full bg-emerald-400 animate-bounce [animation-delay:0.2s]" />
-              <div className="w-2 h-2 rounded-full bg-emerald-400 animate-bounce [animation-delay:0.4s]" />
-              <span className="text-[11px] ml-1">Analyzing supply factors...</span>
+            <div className="flex items-center space-x-2 neu-well text-slate-400 text-xs px-3 py-2 rounded-xl w-fit">
+              <div className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-bounce" />
+              <div className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-bounce [animation-delay:0.2s]" />
+              <div className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-bounce [animation-delay:0.4s]" />
+              <span className="text-[10px] font-mono ml-1">Analyzing supply factors...</span>
             </div>
           )}
           <div ref={messagesEndRef} />
@@ -230,7 +226,7 @@ export const AiCopilot: React.FC<AiCopilotProps> = ({
       </div>
 
       {/* Drawer Input Footer */}
-      <div className="p-4 border-t border-white/10 bg-slate-950/90">
+      <div className="p-4 border-t border-white/[0.05] bg-[#0B0F17]/95">
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -240,17 +236,17 @@ export const AiCopilot: React.FC<AiCopilotProps> = ({
         >
           <input
             type="text"
-            placeholder="Ask anything (e.g. adjust orders for storm, negotiate prices)..."
+            placeholder="Ask AI strategists anything..."
             value={inputQuery}
             onChange={(e) => setInputQuery(e.target.value)}
-            className="flex-1 bg-slate-900 border border-white/10 text-white rounded-xl px-3.5 py-2.5 text-xs focus:border-emerald-500 focus:outline-none"
+            className="flex-1 neu-input text-white rounded-xl px-3.5 py-2.5 text-xs"
           />
           <button
             type="submit"
             disabled={!inputQuery.trim() || isTyping}
-            className="p-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black transition-all shadow-glow-emerald disabled:opacity-40 cursor-pointer"
+            className="p-2.5 rounded-xl neu-btn-primary disabled:opacity-40 cursor-pointer"
           >
-            <Send className="w-4 h-4" />
+            <Send className="w-3.5 h-3.5" />
           </button>
         </form>
       </div>
