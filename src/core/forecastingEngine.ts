@@ -208,8 +208,11 @@ export function analyzeItemSupplyChain(
     }
   }
 
-  // Safety stock rule: 15-25% of daily demand
-  const safetyStockPercent = item.min_safety_stock_percent || 0.20;
+  // Safety stock rule: User override or default 15-25%
+  const safetyStockPercent =
+    item.user_override?.safety_stock_percent !== undefined
+      ? item.user_override.safety_stock_percent
+      : item.min_safety_stock_percent || 0.20;
   const safetyStock = Math.round(forecastDemandUnits * safetyStockPercent);
 
   // Preferred supplier check
@@ -223,14 +226,19 @@ export function analyzeItemSupplyChain(
   const supplierPrice = supplier.price_per_unit || item.unit_cost;
 
   // Calculate recommended order quantity
-  // Target inventory = Next Cycle Demand + Safety Stock
-  // Lead time replenishment cycle
   let targetOrderQty = 0;
   let urgency: 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL' = 'LOW';
   let action: 'ORDER' | 'HOLD' | 'REDUCE_PRICE' | 'EXPEDITE' = 'HOLD';
+  let isOverridden = false;
 
-  if (shortfall > 0) {
-    // Immediate stockout on prediction date!
+  if (item.user_override?.target_order_quantity !== undefined) {
+    // User manual override takes precedence
+    targetOrderQty = Math.max(0, item.user_override.target_order_quantity);
+    isOverridden = true;
+    action = targetOrderQty > 0 ? 'ORDER' : 'HOLD';
+    urgency = shortfall > 0 ? 'HIGH' : 'MEDIUM';
+  } else if (shortfall > 0) {
+    // Immediate stockout on prediction date
     targetOrderQty = shortfall + safetyStock;
     urgency = shortfall > forecastDemandUnits * 0.5 ? 'CRITICAL' : 'HIGH';
     action = 'ORDER';
@@ -250,7 +258,7 @@ export function analyzeItemSupplyChain(
 
   // Storage & Budget constraints check
   const availableStorageLbs = Math.max(0, payload.ordering_constraints.max_storage_capacity_lbs - payload.ordering_constraints.current_storage_used_lbs);
-  if (item.unit.toLowerCase() === 'lbs' && targetOrderQty > availableStorageLbs) {
+  if (item.unit.toLowerCase() === 'lbs' && targetOrderQty > availableStorageLbs && !isOverridden) {
     targetOrderQty = Math.max(0, availableStorageLbs);
   }
 
@@ -267,11 +275,11 @@ export function analyzeItemSupplyChain(
 
   // Risk assessment calculation
   const stockoutProb = shortfall > 0 
-    ? Math.min(0.95, 0.50 + (shortfall / forecastDemandUnits) * 0.45)
-    : Math.max(0.05, 0.20 - ((currentStock - forecastDemandUnits) / forecastDemandUnits) * 0.15);
+    ? Math.min(0.95, 0.50 + (shortfall / Math.max(1, forecastDemandUnits)) * 0.45)
+    : Math.max(0.05, 0.20 - ((currentStock - forecastDemandUnits) / Math.max(1, forecastDemandUnits)) * 0.15);
 
   const overstockProb = currentStock > forecastDemandUnits * 1.5
-    ? Math.min(0.85, 0.40 + (currentStock / (forecastDemandUnits * 2)) * 0.35)
+    ? Math.min(0.85, 0.40 + (currentStock / (Math.max(1, forecastDemandUnits) * 2)) * 0.35)
     : 0.08;
 
   const spoilageRiskLevel: 'LOW' | 'MEDIUM' | 'HIGH' = 
@@ -296,7 +304,9 @@ export function analyzeItemSupplyChain(
 
   // Manager Notes Generation
   let managerNotes = '';
-  if (shortfall > 0) {
+  if (isOverridden) {
+    managerNotes = `[User Override Active] Manual requisition of ${targetOrderQty} ${item.unit} set by manager. (Calculated baseline was ${shortfall + safetyStock} ${item.unit}).`;
+  } else if (shortfall > 0) {
     managerNotes = `Shortfall of ~${shortfall} ${item.unit} expected on ${payload.prediction_date} due to ${promo.reason} exceeding the on-hand stock of ${currentStock} ${item.unit}. Place order with ${supplier.name || 'preferred supplier'} at $${supplierPrice.toFixed(2)}/${item.unit} before ${deadlineHours}h cutoff.`;
   } else if (projectedWasteUnits > 0) {
     managerNotes = `Surplus of ${projectedWasteUnits} ${item.unit} at risk of spoilage before ${item.spoilage_date}. Suggest launching a chef special or staff meal promotion to cycle through stock immediately.`;
@@ -310,32 +320,39 @@ export function analyzeItemSupplyChain(
     prediction: {
       forecast_demand_units: forecastDemandUnits,
       forecast_confidence: confidenceScore,
-      confidence_reasoning: `Baseline ${day} demand (${Math.round(baselineDemand)} ${item.unit}) adjusted by: ${promo.reason}, ${weather.reason}, ${staffing.reason}, and ${events.reason}.`
+      confidence_reasoning: `Baseline ${day} demand (${Math.round(baselineDemand)} ${item.unit}) adjusted by: ${promo.reason}, ${weather.reason}, ${staffing.reason}, and ${events.reason}.`,
+      provenance: 'ai',
     },
     inventory_analysis: {
       current_stock: currentStock,
       projected_demand: forecastDemandUnits,
       shortfall: shortfall,
       projected_waste_units: projectedWasteUnits,
-      waste_reasoning: wasteReasoning
+      waste_reasoning: wasteReasoning,
+      provenance: 'system',
     },
     recommendation: {
       action: action,
       suggested_order_quantity: targetOrderQty,
-      suggested_order_quantity_reasoning: targetOrderQty > 0
+      suggested_order_quantity_reasoning: isOverridden
+        ? `Manual manager override: ${targetOrderQty} ${item.unit} (Supplier: ${supplier.supplier_id}).`
+        : targetOrderQty > 0
         ? `Order of ${targetOrderQty} ${item.unit} covers projected deficit + ${safetyStock} ${item.unit} safety buffer for the next shift cycle (Supplier: ${supplier.supplier_id} with ${supplier.lead_time_hours}h lead time).`
         : `On-hand stock is sufficient for shift requirements. Maintain current inventory level.`,
       total_cost: totalCost,
       expected_revenue_impact: expectedRevenueImpact,
       roi_percent: roiPercent,
       urgency: urgency,
-      order_deadline: deadlineDate.toISOString().replace('.000Z', '')
+      order_deadline: deadlineDate.toISOString().replace('.000Z', ''),
+      is_user_overridden: isOverridden,
+      provenance: 'ai',
     },
     risk_assessment: {
       stockout_probability: Number(stockoutProb.toFixed(2)),
       overstock_probability: Number(overstockProb.toFixed(2)),
       spoilage_risk: spoilageRiskLevel,
-      alternative_scenarios: alternativeScenarios
+      alternative_scenarios: alternativeScenarios,
+      provenance: 'ai',
     },
     notes_for_manager: managerNotes
   };

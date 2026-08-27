@@ -6,6 +6,15 @@ export type StaffLevel = 'Understaffed' | 'Full' | 'Overstaffed';
 
 export type CategoryType = 'protein' | 'produce' | 'dairy' | 'bakery' | 'dry_goods' | 'beverage';
 
+export type DataProvenance = 'user' | 'system' | 'ai';
+
+export interface UserItemOverride {
+  target_order_quantity?: number;
+  safety_stock_percent?: number;
+  custom_note?: string;
+  is_locked?: boolean;
+}
+
 export interface InventoryItem {
   item_id: string;
   item_name: string;
@@ -17,6 +26,8 @@ export interface InventoryItem {
   selling_price: number;
   shelf_life_days?: number;
   min_safety_stock_percent?: number;
+  user_override?: UserItemOverride;
+  provenance?: DataProvenance;
 }
 
 export interface HistoricalDayRecord {
@@ -39,26 +50,32 @@ export interface WeatherForecast {
   condition: WeatherCondition;
   temperature_f: number;
   chance_of_rain: number;
+  provenance?: DataProvenance;
 }
 
 export interface StaffingContext {
   scheduled_staff: number;
   typical_staff: number;
   impact: 'understaffed' | 'full' | 'overstaffed';
+  provenance?: DataProvenance;
 }
 
 export interface Promotion {
+  id?: string;
   name: string;
   discount_percent: number;
   expected_impact?: string;
   active: boolean;
+  provenance?: DataProvenance;
 }
 
 export interface EventContext {
+  id?: string;
   name: string;
   distance_miles: number;
   expected_foot_traffic_impact: 'lower' | 'neutral' | 'higher';
   category?: string;
+  provenance?: DataProvenance;
 }
 
 export interface Supplier {
@@ -75,6 +92,7 @@ export interface OrderingConstraints {
   current_storage_used_lbs: number;
   budget_available_dollars: number;
   preferred_suppliers: Supplier[];
+  provenance?: DataProvenance;
 }
 
 export interface RestaurantProfile {
@@ -107,6 +125,7 @@ export interface ItemPrediction {
   forecast_demand_units: number;
   forecast_confidence: number;
   confidence_reasoning: string;
+  provenance?: 'ai';
 }
 
 export interface InventoryAnalysis {
@@ -115,6 +134,7 @@ export interface InventoryAnalysis {
   shortfall: number;
   projected_waste_units: number;
   waste_reasoning: string;
+  provenance?: 'system';
 }
 
 export interface Recommendation {
@@ -126,6 +146,8 @@ export interface Recommendation {
   roi_percent: number;
   urgency: 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
   order_deadline: string;
+  is_user_overridden?: boolean;
+  provenance?: 'ai';
 }
 
 export interface RiskAssessment {
@@ -138,6 +160,7 @@ export interface RiskAssessment {
       outcome: string;
     };
   };
+  provenance?: 'ai';
 }
 
 export interface ItemAnalysisResult {
@@ -148,6 +171,7 @@ export interface ItemAnalysisResult {
   recommendation: Recommendation;
   risk_assessment: RiskAssessment;
   notes_for_manager: string;
+  anomalies?: DataAnomaly[];
 }
 
 export interface FullSupplyChainOptimizationResult {
@@ -165,3 +189,43 @@ export interface FullSupplyChainOptimizationResult {
     remaining_budget_dollars: number;
   };
 }
+
+// Data Precision & Validation Types
+export type AnomalySeverity = 'info' | 'warning' | 'critical';
+
+export interface DataAnomaly {
+  id: string;
+  code: string;
+  target_id?: string;
+  target_name?: string;
+  severity: AnomalySeverity;
+  title: string;
+  message: string;
+  recommendation?: string;
+  field?: string;
+  can_autofix?: boolean;
+}
+
+export interface ValidationError {
+  field: string;
+  message: string;
+  received_value?: any;
+}
+
+export interface ValidationResult<T> {
+  isValid: boolean;
+  data?: T;
+  errors: ValidationError[];
+  warnings: ValidationError[];
+}
+
+export interface DataHealthReport {
+  is_valid: boolean;
+  total_items: number;
+  validated_items_count: number;
+  errors: ValidationError[];
+  warnings: ValidationError[];
+  anomalies: DataAnomaly[];
+  last_validated_at: string;
+}
+
